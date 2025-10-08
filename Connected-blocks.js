@@ -40,3 +40,74 @@ function recursiveCrawl(cell, cells, seen = new Set()) {
 }
 
 // or
+
+const gridSize = 10;
+
+const createGrid = (inputList) => {
+    const grid = Array.from(Array(gridSize), () => new Array(gridSize).fill(false));
+    inputList.forEach((input) => {
+        const row = input[0];
+        const column = input[1];
+        grid[row][column] = true;
+    });
+    return grid;
+};
+
+const transformInputIntoArray = (input) => {
+    const splittedValues = [...new Set(input.split(","))]; // Set is used to remove duplicated values
+    return splittedValues
+        .filter((item) => item.match(/^\d{2}$/)) // only numbers with 2 digits
+        .map((item) => [parseInt(item[0]), parseInt(item[1])]);
+};
+
+const squareIsFilled = (grid, line, column) => grid[line][column];
+
+const search = (grid, line, column, visitedElements) => {
+    visitedElements[line][column] = true;
+    const isFilled = squareIsFilled(grid, line, column)
+    if (!isFilled) {
+        return 0;
+    }
+    
+    let sum = 0;
+    //search right
+    if (column < (gridSize-1) && visitedElements[line][column + 1] === false) {
+        sum += search(grid, line, column + 1, visitedElements);
+    }
+    //search down
+    if (line > 0  && visitedElements[line - 1][column] === false) {
+        sum += search(grid, line - 1, column, visitedElements);
+    }
+    //search left
+    if (column > 0 && visitedElements[line][column - 1] === false) {
+        sum += search(grid, line, column - 1, visitedElements);
+    }
+    //search up
+    if (line < (gridSize-1) && visitedElements[line + 1][column] === false) {
+        sum += search(grid, line + 1, column, visitedElements);
+    }
+
+    return 1 + sum;
+};
+
+const calculate = (grid, array) => {
+    let maxConnectedBlocks = 0;
+    for (const tuple of array) {
+        const connectedBlocks = search(
+            grid,
+            tuple[0],
+            tuple[1],
+            Array.from(Array(gridSize), () => new Array(gridSize).fill(false)),
+        );
+        if (connectedBlocks > maxConnectedBlocks) {
+            maxConnectedBlocks = connectedBlocks;
+        }
+    }
+    return maxConnectedBlocks;
+};
+
+const solution = (input) => {
+    const array = transformInputIntoArray(input);
+    const grid = createGrid(array);
+    return calculate(grid, array);
+};
